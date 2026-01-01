@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 
+    Archivo persistence.xml - Configuración de JPA (Java Persistence API)
+    Este archivo define cómo la aplicación se conecta a la base de datos
+    y cómo Hibernate (el proveedor JPA) debe comportarse.
+    Ubicación típica: src/main/resources/META-INF/persistence.xml
+-->
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://xmlns.jcp.org/xml/ns/persistence http://xmlns.jcp.org/xml/ns/persistence/persistence_2_1.xsd"
+    version="2.1">
+    <!-- 
+        UNIDAD DE PERSISTENCIA: Define un contexto de persistencia completo
+        - name: Identificador único que usarás en el código Java para crear el EntityManagerFactory
+          Ejemplo: Persistence.createEntityManagerFactory("R3MiniPortalPU")
+        - transaction-type: 
+          · RESOURCE_LOCAL = Tú controlas las transacciones manualmente (begin/commit/rollback)
+          · JTA = El servidor de aplicaciones gestiona las transacciones (para aplicaciones enterprise)
+    -->
+
+    <persistence-unit name="R3MiniPortalPU" transaction-type="RESOURCE_LOCAL">
+
+        <!-- 
+            PROVEEDOR JPA: La implementación concreta de JPA que usamos
+            Hibernate es la más popular, pero existen otras como EclipseLink o OpenJPA
+        -->
+
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <!-- 
+            ENTIDADES: Clases Java anotadas con @Entity que representan tablas
+            Cada <class> registra una entidad para que JPA la reconozca
+            Sin esto, Hibernate no sabría qué clases mapear a la base de datos
+        -->
+
+        <class>es.dam.r3.entity.Alumno</class>
+        <class>es.dam.r3.entity.Modulo</class>
+
+        <properties>
+            <!-- ============================================== -->
+            <!-- PROPIEDADES DE CONEXIÓN JDBC (estándar JPA)    -->
+            <!-- ============================================== -->
+
+            <!-- Driver JDBC de MySQL - La clase que sabe "hablar" con MySQL -->
+            <property name="javax.persistence.jdbc.driver" value="com.mysql.cj.jdbc.Driver" />
+
+            <!-- 
+                URL de conexión a la base de datos:
+                - jdbc:mysql:// → Protocolo JDBC para MySQL
+                - localhost:3306 → Servidor y puerto (3306 es el puerto por defecto de MySQL)
+                - r3_campus_dam → Nombre de la base de datos
+                - useSSL=false → Desactiva SSL (solo para desarrollo, en producción usar true)
+                - serverTimezone=UTC → Zona horaria del servidor (evita errores de timezone)
+                Nota: &amp; es el escape XML de & 
+            -->
+            <property name="javax.persistence.jdbc.url"
+                value="jdbc:mysql://localhost:3306/r3_campus_dam?useSSL=false&amp;serverTimezone=UTC" />
+
+            <!-- Credenciales de acceso a la base de datos -->
+            <property name="javax.persistence.jdbc.user" value="r3user" />
+            <property name="javax.persistence.jdbc.password" value="r3pass" />
+
+            <!-- ============================================== -->
+            <!-- PROPIEDADES ESPECÍFICAS DE HIBERNATE                -->
+            <!-- ============================================== -->
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect" />
+
+            <!-- 
+                hbm2ddl.auto: Estrategia de generación automática del esquema
+                Valores posibles:
+                - validate  → Solo valida que el esquema coincide con las entidades (no modifica nada)
+                - update    → Actualiza el esquema añadiendo columnas/tablas nuevas (NO borra nada)
+                - create    → Borra y recrea el esquema cada vez que arranca la aplicación
+                - create-drop → Como create, pero además borra todo al cerrar la aplicación
+                - none      → No hace nada con el esquema
+                
+                ⚠️ CUIDADO: En producción usar "validate" o "none", nunca "update" o "create"
+            -->
+            <property name="hibernate.hbm2ddl.auto" value="update" />
+            <property name="hibernate.format_sql" value="true" />
+            <property name="hibernate.show_sql" value="false" />
+        </properties>
+    </persistence-unit>
+</persistence>
